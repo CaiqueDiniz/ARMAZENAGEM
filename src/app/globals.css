@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+
+  /* Azul escuro e branco são a base; as demais cores só indicam situação. */
+  --color-marinho: #0b2149;
+  --color-marinho-claro: #1b3a70;
+  --color-azul: #1a4fa0;
+  --color-azul-escuro: #133d80;
+  --color-ceu: #dce8f8;
+  --color-gelo: #f4f7fc;
+  --color-linha: #d3ddec;
+  --color-contorno: #7f90ad;
+  --color-tinta: #10203f;
+  --color-tinta-suave: #52617e;
+
+  --color-verde: #17694a;
+  --color-verde-fundo: #def3e8;
+  --color-ambar: #7d4b00;
+  --color-ambar-fundo: #ffedc9;
+  --color-vermelho: #ab241c;
+  --color-vermelho-fundo: #fde6e3;
+
+  --font-sans: "Barlow", "Segoe UI", sans-serif;
+  --font-estreita: "Barlow Semi Condensed", "Barlow", "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    color: var(--color-tinta);
+    background: var(--color-gelo);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-estreita);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-azul);
+    outline-offset: 2px;
+  }
+
+  .sobre-azul :focus-visible {
+    outline-color: var(--color-white);
+  }
+}
+
+@layer components {
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border-radius: 0.375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 120ms;
+  }
+
+  .botao:disabled {
+    opacity: 0.6;
+  }
+
+  .botao-principal {
+    background: var(--color-azul);
+    color: var(--color-white);
+  }
+
+  .botao-principal:hover:not(:disabled) {
+    background: var(--color-azul-escuro);
+  }
+
+  .botao-secundario {
+    background: var(--color-white);
+    color: var(--color-azul);
+    box-shadow: inset 0 0 0 1px var(--color-contorno);
+  }
+
+  .botao-secundario:hover:not(:disabled) {
+    background: var(--color-ceu);
+  }
+
+  .entrada {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-contorno);
+    border-radius: 0.375rem;
+    background: var(--color-white);
+  }
+
+  .entrada[aria-invalid="true"] {
+    border-color: var(--color-vermelho);
+    box-shadow: inset 0 0 0 1px var(--color-vermelho);
+  }
+
+  .marcador {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    accent-color: var(--color-azul);
+  }
+
+  .tabela {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .tabela th {
+    padding: 0.625rem 1rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--color-tinta-suave);
+    white-space: nowrap;
+  }
+
+  .tabela td {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--color-linha);
+    vertical-align: middle;
+  }
+}
+
+/* Painel lateral de edição */
+.gaveta {
+  margin: 0 0 0 auto;
+  width: min(30rem, 100vw);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  background: var(--color-white);
+  color: var(--color-tinta);
+}
+
+.gaveta::backdrop {
+  background: rgb(11 33 73 / 0.55);
+}
+
+/* Mapa da unidade: a plataforma sobe quando a descarga começa. */
+.plataforma {
+  transform-origin: 104px 66px;
+}
+
+/* Painel de TV: em tela cheia somem os controles. */
+:fullscreen .so-janela {
+  display: none;
+}
+
+@media (display-mode: fullscreen) {
+  .so-janela {
+    display: none;
+  }
+}
+
+/* Ilustração do acesso: o tombador ergue o caminhão uma vez, ao abrir a tela. */
+.tombador-movel {
+  transform: rotate(27deg);
+  transform-origin: 372px 372px;
+}
+
+.grao-caindo {
+  stroke-dasharray: 3 9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gaveta[open] {
+    animation: abrir-gaveta 180ms ease-out;
+  }
+
+  .plataforma {
+    transition: transform 1.2s ease-in-out;
+  }
+
+  .tombador-movel {
+    animation: tombar 2.2s cubic-bezier(0.45, 0, 0.2, 1) 300ms backwards;
+  }
+
+  .grao-caindo {
+    animation:
+      surgir 400ms 1.9s backwards,
+      escorrer 600ms linear 1.9s 8;
+  }
+}
+
+@keyframes abrir-gaveta {
+  from {
+    transform: translateX(3rem);
+    opacity: 0;
+  }
+}
+
+@keyframes tombar {
+  from {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes escorrer {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
