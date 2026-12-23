@@ -19,7 +19,7 @@ export function conectar(endereco: string) {
     ...(password ? {} : { password: senhaDoBanco }),
     ssl: local ? false : ca ? { ca: readFileSync(/*turbopackIgnore: true*/ ca, "utf8") } : "require",
     max: 3,
-    idle_timeout: 300,
+    idle_timeout: porTransacao ? 20 : 300,
     connect_timeout: 15,
     query_timeout: 60,
     onnotice: false,

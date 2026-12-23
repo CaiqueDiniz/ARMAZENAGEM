@@ -53,28 +53,21 @@ export async function encerrarSessoesDe(tx: Transacao, usuarioId: string) {
   }
 }
 
-// Tentativas erradas por login, existente ou não. Fica em memória: reiniciar o sistema zera a contagem.
-const global = globalThis as typeof globalThis & { __falhas?: Map<string, { vezes: number; ate: number }> };
-const falhas = (global.__falhas ??= new Map<string, { vezes: number; ate: number }>());
-
 export type Entrou = { ok: true; token: string } | { ok: false; mensagem: string };
 
 export async function entrar(armazenamento: Armazenamento, login: string, senha: string): Promise<Entrou> {
   const chave = simplificar(login).slice(0, 60);
-  const agora = Date.now();
-  for (const [k, f] of falhas) if (f.ate <= agora) falhas.delete(k);
-
-  const anteriores = falhas.get(chave);
-  if (anteriores && anteriores.vezes >= MAXIMO_FALHAS) {
+  // Vale para login existente ou não. Só o hash é guardado: às vezes a pessoa digita a senha no campo errado.
+  const contagem = hashDe(chave);
+  // Conta antes de conferir, para que tentativas simultâneas também entrem no limite.
+  if (!(await armazenamento.tentativas.contar(contagem, MAXIMO_FALHAS, BLOQUEIO_MS))) {
     return { ok: false, mensagem: "Muitas tentativas erradas. Aguarde 5 minutos e tente de novo." };
   }
-  // Conta antes de conferir, para que tentativas simultâneas também entrem no limite.
-  falhas.set(chave, { vezes: (anteriores?.vezes ?? 0) + 1, ate: agora + BLOQUEIO_MS });
 
   const usuario = (await armazenamento.listar("usuarios")).find((u) => u.login === chave);
   const confere = await conferirSenha(senha, usuario?.senhaHash ?? null);
   if (!usuario || !usuario.ativo || !confere) return { ok: false, mensagem: "Usuário ou senha incorretos." };
 
-  falhas.delete(chave);
+  await armazenamento.tentativas.limpar(contagem);
   return { ok: true, token: await armazenamento.transacao((tx) => abrirSessao(tx, usuario.id)) };
 }

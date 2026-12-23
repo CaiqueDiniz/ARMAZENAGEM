@@ -1,7 +1,8 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { leituraDe, NOVAS, novaFila, separar, transacaoEm, VERSAO, type Conteudo } from "./memoria";
-import { criarCopias, substituir } from "./pasta-copias";
+import { leituraDe, NOVAS, novaFila, separar, tentativasEmMemoria, transacaoEm, VERSAO, type Conteudo } from "./memoria";
+import { criarCopias } from "./copias";
+import { depositoEmPasta, substituir } from "./pasta-copias";
 import type { Armazenamento, Copias, Dados } from "./tipos";
 
 /**
@@ -34,7 +35,7 @@ export function criarArmazenamentoEmArquivo(
   }
 
   const { copias, copiarSeForHora } = criarCopias({
-    pasta: pastaCopias,
+    deposito: depositoEmPasta(pastaCopias),
     emFila,
     carregar,
     async trocarTudo(dados, depois) {
@@ -81,6 +82,7 @@ export function criarArmazenamentoEmArquivo(
         return resultado;
       }),
     versao: () => emFila(() => carregar().then(versao)),
+    tentativas: tentativasEmMemoria(),
     copias,
   };
 }

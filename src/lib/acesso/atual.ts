@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { NA_VERCEL } from "../ambiente";
 import { cache } from "react";
 import { armazenamento } from "../dados";
 import type { Usuario } from "../dados/tipos";
@@ -37,7 +38,7 @@ export async function guardarSessao(token: string) {
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.COOKIE_SEGURO === "sim",
+    secure: NA_VERCEL || process.env.COOKIE_SEGURO === "sim",
     path: "/",
     // O prazo que vale é o da sessão, conferido no servidor.
     maxAge: DURACAO_PAINEL_MS / 1000,

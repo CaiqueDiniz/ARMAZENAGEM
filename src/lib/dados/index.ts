@@ -1,9 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { after } from "next/server";
+import { NA_VERCEL } from "../ambiente";
 import { criarArmazenamentoEmArquivo } from "./arquivo";
+import { depositoNoBanco } from "./banco-apoio";
 import { conectar } from "./conexao";
 import { dadosIniciais } from "./iniciais";
 import { lerConteudo } from "./memoria";
+import { depositoEmPasta } from "./pasta-copias";
 import { criarArmazenamentoEmPostgres } from "./postgres";
 import type { Armazenamento, Copias, Dados } from "./tipos";
 
@@ -23,9 +27,25 @@ function dadosParaBancoVazio(): Dados {
   return { ...dados, sessoes: [] };
 }
 
-const criado = (global.__armazenamento ??= process.env.DATABASE_URL
-  ? criarArmazenamentoEmPostgres(conectar(process.env.DATABASE_URL), dadosParaBancoVazio, pastaCopias)
-  : criarArmazenamentoEmArquivo(arquivo, dadosIniciais, pastaCopias));
+function abrirBanco(endereco: string) {
+  const sql = conectar(endereco);
+  if (!NA_VERCEL) return criarArmazenamentoEmPostgres(sql, dadosParaBancoVazio, depositoEmPasta(pastaCopias));
+  return criarArmazenamentoEmPostgres(sql, dadosIniciais, depositoNoBanco(sql), {
+    // Outro processo pode ter acabado de gravar, inclusive a sessão de quem entrou agora.
+    validadeMs: 0,
+    emSegundoPlano: (tarefa) => after(() => tarefa),
+  });
+}
+
+function abrir() {
+  const endereco = process.env.DATABASE_URL;
+  if (NA_VERCEL && (!endereco || !process.env.DATABASE_PASSWORD)) {
+    throw new Error("Faltam DATABASE_URL e DATABASE_PASSWORD nas variáveis de ambiente do projeto na Vercel.");
+  }
+  return endereco ? abrirBanco(endereco) : criarArmazenamentoEmArquivo(arquivo, dadosIniciais, pastaCopias);
+}
+
+const criado = (global.__armazenamento ??= abrir());
 
 export const armazenamento: Armazenamento = criado;
 export const copias: Copias = criado.copias;

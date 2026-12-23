@@ -182,7 +182,7 @@ export const CAPITULOS: Capitulo[] = [
     href: "/copias",
     passos: [
       "O sistema copia os dados sozinho a cada 6 horas com movimento. Antes de uma mudança grande, use Fazer cópia agora.",
-      "Baixe uma cópia por semana e guarde fora deste computador, em local protegido: ela tem dados de pessoas.",
+      "Baixe uma cópia por semana e guarde em outro lugar, protegido: ela tem dados de pessoas.",
       "Para voltar no tempo, use Restaurar. Tudo o que foi registrado depois daquela cópia sai das telas.",
     ],
     duvidas: [

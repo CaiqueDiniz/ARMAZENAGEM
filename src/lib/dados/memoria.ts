@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Colecoes, Dados, Leitura, NomeColecao, Registro, Transacao } from "./tipos";
+import type { Colecoes, Dados, Leitura, NomeColecao, Registro, Tentativas, Transacao } from "./tipos";
 
 // O que o arquivo local e o banco de dados têm em comum: os dados ficam em memória, em registros que não mudam.
 
@@ -123,5 +123,23 @@ export function novaFila() {
     const resultado = fila.then(tarefa);
     fila = resultado.catch(() => {});
     return resultado;
+  };
+}
+
+/** Serve para um processo só: reiniciar o sistema zera a contagem. */
+export function tentativasEmMemoria(): Tentativas {
+  const contagem = new Map<string, { vezes: number; ate: number }>();
+  return {
+    async contar(chave, maximo, duracaoMs) {
+      const agora = Date.now();
+      for (const [c, t] of contagem) if (t.ate <= agora) contagem.delete(c);
+      const vezes = contagem.get(chave)?.vezes ?? 0;
+      if (vezes >= maximo) return false;
+      contagem.set(chave, { vezes: vezes + 1, ate: agora + duracaoMs });
+      return true;
+    },
+    async limpar(chave) {
+      contagem.delete(chave);
+    },
   };
 }

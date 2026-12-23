@@ -20,7 +20,6 @@ let token: string;
 
 beforeEach(async () => {
   ({ caminho, dados } = novoArmazenamento());
-  (globalThis as { __falhas?: Map<string, unknown> }).__falhas?.clear();
   const r = await criarPrimeiroAdministrador(dados, { nome: "Ana Souza", login: "Ana", senha, confirmacao: senha });
   if (!r.ok) throw new Error(r.mensagem);
   token = r.token;

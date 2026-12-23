@@ -228,10 +228,13 @@ export type OrigemCopia = "automatica" | "manual" | "antes-de-restaurar";
 export type Copia = { nome: string; criadaEm: string; tamanho: number; origem: OrigemCopia };
 
 /**
- * Cópias de segurança em arquivos, com o arquivo local ou com o banco de dados.
+ * Cópias de segurança, em uma pasta ou em uma tabela do banco.
  */
 export interface Copias {
-  pasta: string;
+  /** Nulo quando ficam no banco. */
+  pasta: string | null;
+  /** Quantas automáticas são guardadas. */
+  maximoAutomaticas: number;
   /** Da mais nova para a mais antiga. */
   listar(): Promise<Copia[]>;
   /** Por que a última tentativa não deu certo, ou nulo. */
@@ -246,6 +249,13 @@ export interface Copias {
   restaurar(nome: string, depois: (tx: Transacao) => Promise<void>): Promise<{ erro: string | null }>;
 }
 
+/** Conta as senhas erradas de cada login. */
+export interface Tentativas {
+  /** Falso quando o limite já foi atingido. A contagem zera depois de "duracaoMs" sem nova tentativa. */
+  contar(chave: string, maximo: number, duracaoMs: number): Promise<boolean>;
+  limpar(chave: string): Promise<void>;
+}
+
 /**
  * Único ponto de contato do sistema com a gravação. Há duas implementações, um
  * banco Postgres (postgres.ts) e um arquivo local (arquivo.ts); index.ts escolhe.
@@ -255,4 +265,5 @@ export interface Armazenamento extends Leitura {
   transacao<T>(executar: (tx: Transacao) => Promise<T>): Promise<T>;
   /** Muda sempre que algo é gravado. As telas usam para saber se precisam atualizar. */
   versao(): Promise<string>;
+  tentativas: Tentativas;
 }

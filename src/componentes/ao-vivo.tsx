@@ -5,16 +5,17 @@ import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { escreverMinutos } from "@/lib/texto";
 
-const CONSULTA_MS = 4000;
 const DESTAQUE_MS = 2 * 60000;
 const Agora = createContext(0);
+
+type Props = { versao: string; agora: number; consultaMs: number; children: ReactNode };
 
 /**
  * Mantém as telas atualizadas: pergunta ao servidor se algo foi gravado e, se
  * foi, recarrega os dados sem perder o que a pessoa está digitando. Também
  * fornece a hora do servidor, porque o relógio do aparelho pode estar errado.
  */
-export function AoVivo({ versao, agora, children }: { versao: string; agora: number; children: ReactNode }) {
+export function AoVivo({ versao, agora, consultaMs, children }: Props) {
   const router = useRouter();
   const conhecida = useRef(versao);
   const [hora, setHora] = useState(agora);
@@ -56,13 +57,13 @@ export function AoVivo({ versao, agora, children }: { versao: string; agora: num
       }
     }
 
-    const relogio = setInterval(consultar, CONSULTA_MS);
+    const relogio = setInterval(consultar, consultaMs);
     document.addEventListener("visibilitychange", consultar);
     return () => {
       clearInterval(relogio);
       document.removeEventListener("visibilitychange", consultar);
     };
-  }, [router]);
+  }, [router, consultaMs]);
 
   return (
     <Agora value={hora}>

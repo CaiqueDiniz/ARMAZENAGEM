@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AoVivo, Decorrido, Recente, Relogio } from "@/componentes/ao-vivo";
+import { CONSULTA_MS } from "@/lib/ambiente";
 import { DesenhoTombador } from "@/componentes/mapa-unidade";
 import { Marca } from "@/componentes/marca";
 import { Placa } from "@/componentes/placa";
@@ -50,7 +51,7 @@ export default async function PaginaPainel() {
 
   return (
     <div className="sobre-azul flex min-h-dvh flex-col bg-marinho p-[clamp(1rem,2.4vh,2.5rem)] text-white lg:h-dvh lg:overflow-hidden">
-      <AoVivo versao={versao} agora={new Date().getTime()}>
+      <AoVivo versao={versao} agora={new Date().getTime()} consultaMs={CONSULTA_MS}>
         <header className="mb-[2.4vh] flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
           <h1 className="sr-only">Painel do pátio</h1>
           <Marca />

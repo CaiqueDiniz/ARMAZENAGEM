@@ -9,6 +9,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Recebimento de grãos", template: "%s | Recebimento de grãos" },
   description: "Gestão operacional e rastreabilidade de grãos",
+  // Sistema interno: não deve aparecer em buscadores.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,8 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
+import { connect, createServer, type AddressInfo, type Socket } from "node:net";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { entrar } from "@/lib/acesso/sessoes";
 import { fazerCopia, restaurarCopia } from "@/lib/copias";
+import { depositoNoBanco } from "@/lib/dados/banco-apoio";
+import { conectar } from "@/lib/dados/conexao";
 import { dadosIniciais } from "@/lib/dados/iniciais";
 import { lerConteudo, NOMES } from "@/lib/dados/memoria";
+import { criarArmazenamentoEmPostgres } from "@/lib/dados/postgres";
 import { TABELAS } from "@/lib/dados/tabelas";
 import type { Dados } from "@/lib/dados/tipos";
 import { criarPrimeiroAdministrador } from "@/lib/usuarios/servico";
@@ -80,30 +85,90 @@ test("o histórico não pode ser alterado nem apagado, e a API pública não vê
       has_table_privilege('anon', oid, 'select, insert, update, delete') as anon,
       has_table_privilege('authenticated', oid, 'select, insert, update, delete') as autenticado
     from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'`;
-  expect(tabelas).toHaveLength(NOMES.length + 1);
+  expect(tabelas).toHaveLength(NOMES.length + 3);
   for (const t of tabelas) expect(t, t.relname).toMatchObject({ relrowsecurity: true, anon: false, autenticado: false });
 });
 
 test("todas as colunas das tabelas são usadas pelo sistema", async () => {
   const colunas = await banco.sql<{ table_name: string; column_name: string }[]>`
-    select table_name, column_name from information_schema.columns where table_schema = 'public' and table_name <> 'controle_versao'`;
+    select table_name, column_name from information_schema.columns where table_schema = 'public'
+      and table_name not in ('controle_versao', 'copias_seguranca', 'tentativas_login')`;
   const sobrando = ["posicao", "revisao", "peso_liquido"];
   const noBanco = colunas.filter((c) => !sobrando.includes(c.column_name)).map((c) => `${c.table_name}.${c.column_name}`);
   const noSistema = Object.values(TABELAS).flatMap((t) => t.colunas.map(([, c]) => `${t.tabela}.${c}`));
   expect(noBanco.sort()).toEqual(noSistema.sort());
 });
 
-test("faz e restaura cópia com o banco", async () => {
-  const a = banco.abrir();
+test.each([["na pasta", false], ["no banco", true]])("faz e restaura cópia guardada %s", async (_, noBanco) => {
+  const a = banco.abrir(dadosIniciais, noBanco);
   const antes = await a.listar("cargas");
   expect((await fazerCopia(a, a.copias, autor)).ok).toBe(true);
   await inserirCarga(a, entrada);
-  const copia = (await a.copias.listar()).find((c) => c.origem === "manual")!;
-  expect(await restaurarCopia(a.copias, autor, copia.nome, "restaurar")).toMatchObject({ ok: true });
+  // Outro processo enxerga a mesma cópia.
+  const copias = noBanco ? banco.abrir(dadosIniciais, true).copias : a.copias;
+  const copia = (await copias.listar()).find((c) => c.origem === "manual")!;
+  expect(copia.tamanho).toBe(Buffer.byteLength((await copias.ler(copia.nome))!));
+  expect(await restaurarCopia(copias, autor, copia.nome, "restaurar")).toMatchObject({ ok: true });
   const b = banco.abrir();
   expect(await b.listar("cargas")).toEqual(antes);
   expect(await b.listar("sessoes")).toEqual([]);
   expect((await b.listar("auditoria")).at(-1)).toMatchObject({ acao: "restaurou" });
+});
+
+test("no banco, guarda só as 30 cópias automáticas mais novas e nunca apaga as manuais", async () => {
+  await banco.sql`delete from public.copias_seguranca`;
+  await banco.sql`
+    insert into public.copias_seguranca (nome, tamanho, conteudo)
+    select '2025-01-01T00-00-' || lpad(n::text, 2, '0') || '-000Z-automatica.json', 1, ''::bytea from generate_series(0, 40) n
+    union all select '2024-01-01T00-00-00-000Z-manual.json', 1, ''::bytea`;
+  const a = banco.abrir(dadosIniciais, true);
+  await inserirCarga(a, entrada);
+  const lista = await a.copias.listar();
+  expect(a.copias.falha()).toBeNull();
+  expect(lista.filter((c) => c.origem === "automatica")).toHaveLength(30);
+  expect(lista[0].tamanho).toBeGreaterThan(1000);
+  expect(lista.at(-1)?.nome).toBe("2024-01-01T00-00-00-000Z-manual.json");
+});
+
+test("senhas erradas contam juntas em todos os processos e o bloqueio vence", async () => {
+  const [a, b] = [banco.abrir(), banco.abrir()];
+  for (let i = 0; i < 5; i++) expect((await entrar(i % 2 ? a : b, "ana", "senha-errada-123")).ok).toBe(false);
+  expect(await entrar(b, "ana", senha)).toMatchObject({ mensagem: expect.stringContaining("Aguarde") });
+  expect(JSON.stringify(await banco.sql`select chave from public.tentativas_login`)).not.toContain("ana");
+  await banco.sql`update public.tentativas_login set ate = now()`;
+  expect((await entrar(a, "ana", senha)).ok).toBe(true);
+  expect(await banco.sql`select 1 from public.tentativas_login`).toHaveLength(0);
+});
+
+test("conexão derrubada enquanto estava parada não gera erro nem gravação repetida", async () => {
+  const destino = new URL(banco.endereco);
+  const portaDoBanco = Number(destino.port);
+  const abertos = new Set<Socket>();
+  const meio = createServer((cliente) => {
+    const servidor = connect(portaDoBanco, destino.hostname);
+    for (const s of [cliente, servidor]) {
+      abertos.add(s);
+      s.on("error", () => {}).on("close", () => abertos.delete(s));
+    }
+    cliente.pipe(servidor).pipe(cliente);
+  });
+  await new Promise<void>((r) => meio.listen(0, "127.0.0.1", r));
+  destino.port = String((meio.address() as AddressInfo).port);
+  const sql = conectar(destino.href);
+  try {
+    const a = criarArmazenamentoEmPostgres(sql, dadosIniciais, depositoNoBanco(sql), { validadeMs: 0 });
+    const antes = (await a.listar("cargas")).length;
+    for (let i = 1; i <= 3; i++) {
+      for (const s of abertos) s.destroy();
+      expect(await a.listar("cargas")).toHaveLength(antes + i - 1);
+      for (const s of abertos) s.destroy();
+      await inserirCarga(a, entrada);
+      expect(await a.listar("cargas")).toHaveLength(antes + i);
+    }
+  } finally {
+    await sql.end({ timeout: 2 });
+    meio.close();
+  }
 });
 
 // Dados reais de uma cópia: SISTEMA_JSON=dados/sistema.json npx vitest run testes/banco.test.ts

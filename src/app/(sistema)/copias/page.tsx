@@ -24,13 +24,13 @@ const tamanho = (bytes: number) =>
 export default async function PaginaCopias() {
   await exigirPermissao("copias.gerenciar");
   const lista = await copias.listar().catch(() => null);
-  const falha = copias.falha() ?? (lista ? null : "a pasta não pôde ser lida");
+  const falha = copias.falha() ?? (lista ? null : "a lista de cópias não pôde ser lida");
 
   return (
     <>
       <Cabecalho
         titulo="Cópias de segurança"
-        descricao="O sistema faz uma cópia sozinho a cada 6 horas com movimento e guarda as 60 últimas. As feitas por uma pessoa nunca são apagadas."
+        descricao={`O sistema faz uma cópia sozinho a cada 6 horas com movimento e guarda as ${copias.maximoAutomaticas} últimas. As feitas por uma pessoa nunca são apagadas.`}
       >
         <BotaoFazerCopia />
       </Cabecalho>
@@ -39,20 +39,26 @@ export default async function PaginaCopias() {
         <div className="mb-6 flex items-start gap-3 rounded-lg bg-vermelho-fundo px-5 py-4 text-vermelho">
           <TriangleAlert size={22} className="mt-0.5 flex-none" aria-hidden />
           <p className="min-w-0 break-words">
-            <span className="font-semibold">A última cópia não foi gravada.</span> Confira se a pasta existe e tem
-            espaço. Detalhe técnico: {falha}
+            <span className="font-semibold">A última cópia não foi gravada.</span>{" "}
+            {copias.pasta && "Confira se a pasta existe e tem espaço. "}Detalhe técnico: {falha}
           </p>
         </div>
       )}
 
       <div className="mb-6 rounded-lg bg-white px-5 py-4 ring-1 ring-linha">
-        <p>
-          As cópias ficam em <span className="font-medium break-all">{copias.pasta}</span>, no computador que roda o
-          sistema.
-        </p>
+        {copias.pasta ? (
+          <p>
+            As cópias ficam em <span className="font-medium break-all">{copias.pasta}</span>, no computador que roda o
+            sistema.
+          </p>
+        ) : (
+          <p>As cópias ficam no mesmo banco de dados do sistema.</p>
+        )}
         <p className="mt-1 text-tinta-suave">
-          Se esse disco estragar, as cópias vão junto. Baixe uma de vez em quando para outro lugar, ou peça para
-          configurar uma pasta de rede. O arquivo tem dados de pessoas: guarde em local protegido.
+          {copias.pasta
+            ? "Se esse disco estragar, as cópias vão junto. Baixe uma de vez em quando para outro lugar, ou peça para configurar uma pasta de rede."
+            : "Se o banco for perdido, as cópias vão junto. Baixe uma por semana e guarde em outro lugar."}{" "}
+          O arquivo tem dados de pessoas: guarde em local protegido.
         </p>
       </div>
 

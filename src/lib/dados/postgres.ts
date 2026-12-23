@@ -1,15 +1,19 @@
 import type { Sql, TransactionSql } from "postgres";
+import { emTransacao, repetirSeCaiu, tentativasNoBanco } from "./banco-apoio";
 import { congelar, leituraDe, NOMES, novaFila, semMudancas, separar, transacaoEm, type Mudancas } from "./memoria";
-import { criarCopias } from "./pasta-copias";
+import { criarCopias, type Deposito } from "./copias";
 import { deLinha, paraLinha, TABELAS } from "./tabelas";
 import type { Armazenamento, Copias, Dados, NomeColecao, Registro } from "./tipos";
 
-/** Por quanto tempo uma consulta confia na última conferência. Uma gravação sempre confere antes. */
-const VALIDADE_MS = 1000;
 const LINHAS_POR_COMANDO = 1000;
 /** A mesma dos gatilhos em supabase/migrations. */
 const TRAVA = 20261223;
 
+type Opcoes = {
+  /** Por quanto tempo uma consulta confia na última conferência. Uma gravação sempre confere antes. */
+  validadeMs?: number;
+  emSegundoPlano?: (tarefa: Promise<unknown>) => void;
+};
 type Estado = { numero: number; dados: Dados };
 type Controle = { tabela: string; numero: number; recarga: number };
 
@@ -24,7 +28,8 @@ const maiorNumero = (controle: Controle[]) => Math.max(...controle.map((c) => c.
 export function criarArmazenamentoEmPostgres(
   sql: Sql<{ numero: number }>,
   dadosIniciais: () => Dados,
-  pastaCopias: string,
+  deposito: Deposito,
+  { validadeMs = 1000, emSegundoPlano }: Opcoes = {},
 ): Armazenamento & { copias: Copias } {
   const emFila = novaFila();
   let estado: Estado | null = null;
@@ -109,7 +114,7 @@ export function criarArmazenamentoEmPostgres(
   /** Uma transação completa: trava, atualiza a memória, roda as regras e grava. */
   async function transacao<T>(executar: (tx: ReturnType<typeof transacaoEm>) => Promise<T>): Promise<T> {
     const quando = Date.now();
-    const { resultado, novo, mudou } = await sql.begin(async (tx) => {
+    const { resultado, novo, mudou } = await emTransacao(sql, async (tx) => {
       const base = await comecarGravacao(tx);
       const dados = separar(base.dados);
       const mudancas = semMudancas();
@@ -125,7 +130,7 @@ export function criarArmazenamentoEmPostgres(
   /** Troca tudo o que está no banco por estes dados. */
   async function trocarTudo(dados: Dados, depois?: (tx: ReturnType<typeof transacaoEm>) => Promise<void>, soVazio = false) {
     const quando = Date.now();
-    const novo = await sql.begin(async (tx) => {
+    const novo = await emTransacao(sql, async (tx) => {
       const base = await comecarGravacao(tx);
       if (soVazio && base.numero > 0) return base;
       const novos = separar(dados);
@@ -144,26 +149,29 @@ export function criarArmazenamentoEmPostgres(
 
   async function conferir() {
     const quando = Date.now();
-    const numero = maiorNumero(await lerControle(sql));
+    const numero = maiorNumero(await repetirSeCaiu(() => lerControle(sql)));
     // Nada foi gravado ainda: é o primeiro uso deste banco.
     if (numero === 0) return trocarTudo(dadosIniciais(), undefined, true);
     if (estado?.numero === numero) return void (conferidoEm = Math.max(conferidoEm, quando));
-    const novo = await sql.begin("isolation level repeatable read read only", async (tx) =>
-      sincronizar(tx, estado, await lerControle(tx)),
+    const novo = await emTransacao(
+      sql,
+      async (tx) => sincronizar(tx, estado, await lerControle(tx)),
+      "isolation level repeatable read read only",
     );
     guardar(novo, quando);
   }
 
   async function atual(): Promise<Estado> {
-    if (!estado || Date.now() - conferidoEm >= VALIDADE_MS || Date.now() < conferidoEm) {
+    if (!estado || Date.now() - conferidoEm >= validadeMs || Date.now() < conferidoEm) {
       await (conferindo ??= conferir().finally(() => (conferindo = null)));
     }
     return estado!;
   }
 
   const { copias, copiarSeForHora } = criarCopias({
-    pasta: pastaCopias,
+    deposito,
     emFila,
+    emSegundoPlano,
     carregar: async () => (await atual()).dados,
     trocarTudo: (dados, depois) => trocarTudo(dados, depois),
   });
@@ -176,6 +184,7 @@ export function criarArmazenamentoEmPostgres(
         return transacao(executar);
       }),
     versao: async () => String((await atual()).numero),
+    tentativas: tentativasNoBanco(sql),
     copias,
   };
 }

@@ -21,7 +21,7 @@ Abra http://localhost:3200. No primeiro acesso, o sistema pede para criar o usu�
 4. **Tombadores** registra a chegada, o checklist, o início e o fim da descarga, com o silo que recebeu.
 5. **Portaria** registra a saída, com a tara.
 
-As telas abertas se atualizam sozinhas a cada 4 segundos. Furar a fila do mesmo produto, trocar de tombador, corrigir o
+As telas abertas se atualizam sozinhas a cada 4 segundos (10 na Vercel). Furar a fila do mesmo produto, trocar de tombador, corrigir o
 destino e cancelar uma carga pedem justificativa e ficam no histórico.
 
 ## Controle
@@ -44,7 +44,7 @@ destino e cancelar uma carga pedem justificativa e ficam no histórico.
 
 ## Cópias de segurança
 
-O sistema copia os dados sozinho a cada 6 horas com movimento e guarda as 60 últimas. O administrador também pode fazer,
+O sistema copia os dados sozinho a cada 6 horas com movimento e guarda as 60 últimas (30 na Vercel). O administrador também pode fazer,
 baixar e restaurar cópias em **Cópias de segurança**. Por padrão elas ficam em `dados/copias`, no mesmo disco: para
 proteger contra defeito no disco, aponte `COPIAS_DIR` para outro disco ou pasta de rede. As cópias têm dados de pessoas
 e o código das senhas; guarde em local com acesso restrito.
@@ -79,6 +79,20 @@ e 1 segundo com 12 mil. Para recomeçar do zero, pare o sistema e renomeie a pas
 
 As opções de configuração estão em `.env.example`.
 
+## Publicar na Vercel
+
+1. Rode `npm run banco:migrar` no banco que será usado.
+2. Na Vercel, importe o repositório do GitHub. O `vercel.json` já escolhe o servidor de São Paulo.
+3. Cadastre as variáveis, só no ambiente **Production**:
+   - `DATABASE_URL`: o endereço de **Transaction pooler** do Supabase (porta 6543), sem a senha.
+   - `DATABASE_PASSWORD`: a senha do banco, sem aspas.
+   - `FUSO_HORARIO`: opcional.
+4. Faça o deploy e entre com um usuário que já existe no banco.
+
+Na Vercel não há disco permanente: as cópias de segurança e a contagem de senhas erradas ficam no banco. As cópias
+protegem contra erro de uso, não contra a perda do banco, então baixe uma por semana. Um sistema ligado em um computador
+pode usar o mesmo banco ao mesmo tempo, mas guarda e mostra as próprias cópias, na pasta dele.
+
 ## Comandos
 
 | Comando             | Para que serve                                              |
@@ -105,7 +119,7 @@ As opções de configuração estão em `.env.example`.
 - `src/lib/indicadores.ts`: médias e totais por dia, turno e tombador
 - `src/lib/relatorios`: `montar.ts` escolhe os dados; `pdf.ts` e `excel.ts` escrevem o arquivo
 - `src/lib/pdf`: aparência dos PDFs e os registros impressos da carga
-- `src/lib/copias.ts` e `src/lib/dados/pasta-copias.ts`: cópias de segurança
+- `src/lib/copias.ts` e `src/lib/dados/copias.ts`: cópias de segurança, em pasta (`pasta-copias.ts`) ou no banco
 - `src/lib/dados`: `postgres.ts` grava no banco, `tabelas.ts` liga campos e colunas, `arquivo.ts` grava no arquivo local
 - `supabase/migrations`: tabelas do banco
 - `src/app/(sistema)/manual/conteudo.ts`: textos do manual

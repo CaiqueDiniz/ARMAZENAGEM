@@ -1,4 +1,5 @@
 import { AvisaAlertas } from "@/componentes/avisa-alertas";
+import { CONSULTA_MS } from "@/lib/ambiente";
 import { AoVivo } from "@/componentes/ao-vivo";
 import { Avisos } from "@/componentes/aviso";
 import { Navegacao, type ItemMenu } from "@/componentes/navegacao";
@@ -37,7 +38,7 @@ export default async function LayoutSistema({ children }: { children: React.Reac
         nome={usuario.nome} perfis={usuario.perfis.map((p) => PERFIS[p].rotulo).join(", ")} />
       <main className="px-5 py-7 lg:ml-64 lg:px-10 lg:py-9 print:m-0! print:p-0!">
         <div className="mx-auto max-w-7xl">
-          <AoVivo versao={versao} agora={new Date().getTime()}>
+          <AoVivo versao={versao} agora={new Date().getTime()} consultaMs={CONSULTA_MS}>
             <Avisos>
               <AvisaAlertas alertas={alertas.map(({ chave, texto }) => ({ chave, texto }))} />
               {children}

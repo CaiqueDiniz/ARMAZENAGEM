@@ -18,7 +18,8 @@ export async function fazerCopia(armazenamento: Armazenamento, copias: Copias, a
   try {
     copia = await copias.criar("manual");
   } catch {
-    return falha({}, `Não foi possível gravar em ${copias.pasta}. Confira se a pasta existe e tem espaço.`);
+    const onde = copias.pasta ? `em ${copias.pasta}. Confira se a pasta existe e tem espaço.` : "no banco. Tente de novo.";
+    return falha({}, `Não foi possível gravar ${onde}`);
   }
   await armazenamento.transacao((tx) => registrar(tx, autor, { ...evento(copia.nome, copia.criadaEm), acao: "fez" }));
   return { ok: true, mensagem: "Cópia de segurança feita." };
