@@ -49,21 +49,33 @@ baixar e restaurar cópias em **Cópias de segurança**. Por padrão elas ficam 
 proteger contra defeito no disco, aponte `COPIAS_DIR` para outro disco ou pasta de rede. As cópias têm dados de pessoas
 e o código das senhas; guarde em local com acesso restrito.
 
-Se o arquivo de dados for danificado e o sistema não abrir: pare o sistema, renomeie `dados/sistema.json`, copie a cópia
+Sem o banco, se o arquivo de dados for danificado e o sistema não abrir: pare o sistema, renomeie `dados/sistema.json`, copie a cópia
 mais nova para o lugar dele com o nome `sistema.json` e ligue de novo.
 
 ## Onde ficam os dados
 
-Tudo é gravado em `dados/sistema.json`, criado sozinho na primeira vez com cadastros de exemplo. Para recomeçar do zero,
-pare o sistema e renomeie a pasta.
+Com `DATABASE_URL` preenchida, em um banco Postgres. Sem ela, no arquivo `dados/sistema.json`, criado sozinho com cadastros
+de exemplo. O restante do sistema só conhece a interface `Armazenamento` (`src/lib/dados/tipos.ts`).
 
-O arquivo é regravado inteiro a cada registro, então fica mais lento conforme cresce. Medido em um computador comum: cerca
-de 0,2 segundo por gravação com 4 mil cargas e 1 segundo com 12 mil. Passe para o banco de dados antes de chegar a 10 mil
-cargas.
+### Banco de dados
 
-O restante do sistema só conhece a interface `Armazenamento` (`src/lib/dados/tipos.ts`). Para passar a usar um banco de
-dados, crie outra implementação dela e troque em `src/lib/dados/index.ts`. O arquivo local serve para **um** processo do
-sistema por vez.
+1. No Supabase, clique em **Connect** e copie o endereço de **Session pooler**.
+2. Crie o arquivo `.env.local` a partir do `.env.example`. Coloque o endereço em `DATABASE_URL`, sem o trecho
+   `:[YOUR-PASSWORD]`, e a senha em `DATABASE_PASSWORD`, entre aspas simples. Se ela tiver `$`, escreva `\$`.
+3. Rode `npm run banco:migrar`, que cria as tabelas de `supabase/migrations`. Pode rodar de novo sem problema.
+4. Ligue o sistema. Na primeira vez, o banco vazio recebe o que já estava em `dados/sistema.json`.
+
+O sistema guarda os dados em memória e busca no banco só o que mudou; cada gravação é uma transação. Mudanças feitas direto
+nas tabelas aparecem no sistema em cerca de um segundo. `auditoria` e `eventos_carga` só aceitam inclusão. A API pública
+do Supabase não tem acesso às tabelas.
+
+Para mudar uma tabela, crie outro arquivo em `supabase/migrations` (nunca altere um já aplicado) e ajuste
+`src/lib/dados/tabelas.ts`.
+
+### Arquivo local
+
+Serve para **um** processo do sistema por vez e é regravado inteiro a cada registro: cerca de 0,2 segundo com 4 mil cargas
+e 1 segundo com 12 mil. Para recomeçar do zero, pare o sistema e renomeie a pasta `dados`.
 
 As opções de configuração estão em `.env.example`.
 
@@ -77,6 +89,7 @@ As opções de configuração estão em `.env.example`.
 | `npm test`          | Testes das regras                                           |
 | `npm run tipos`     | Confere os tipos                                            |
 | `npm run lint`      | Confere o estilo do código                                  |
+| `npm run banco:migrar` | Cria ou atualiza as tabelas do banco                       |
 | `npm run dev:teste` | Porta 3201 com os dados de `.env.teste`, separados dos seus |
 
 ## Organização
@@ -92,7 +105,9 @@ As opções de configuração estão em `.env.example`.
 - `src/lib/indicadores.ts`: médias e totais por dia, turno e tombador
 - `src/lib/relatorios`: `montar.ts` escolhe os dados; `pdf.ts` e `excel.ts` escrevem o arquivo
 - `src/lib/pdf`: aparência dos PDFs e os registros impressos da carga
-- `src/lib/copias.ts` e `src/lib/dados/arquivo.ts`: cópias de segurança
+- `src/lib/copias.ts` e `src/lib/dados/pasta-copias.ts`: cópias de segurança
+- `src/lib/dados`: `postgres.ts` grava no banco, `tabelas.ts` liga campos e colunas, `arquivo.ts` grava no arquivo local
+- `supabase/migrations`: tabelas do banco
 - `src/app/(sistema)/manual/conteudo.ts`: textos do manual
 - `src/app/(painel)/painel`: painel de TV
 - `src/lib/cadastros/definicoes.ts`: campos de cada cadastro; tabela, formulário e validação saem daqui

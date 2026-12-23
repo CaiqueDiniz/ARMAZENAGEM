@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "tipos": "next typegen && tsc --noEmit",
-    "dev:teste": "node testes/servidor.mjs"
+    "dev:teste": "node testes/servidor.mjs",
+    "banco:migrar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/banco-migrar.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
@@ -18,10 +19,13 @@
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "pdfkit": "0.21.0",
+    "postgres": "4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@electric-sql/pglite-socket": "0.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/pdfkit": "^0.17.7",

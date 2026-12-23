@@ -228,8 +228,7 @@ export type OrigemCopia = "automatica" | "manual" | "antes-de-restaurar";
 export type Copia = { nome: string; criadaEm: string; tamanho: number; origem: OrigemCopia };
 
 /**
- * Cópias de segurança do arquivo local. Um banco de dados tem as próprias
- * rotinas de cópia, por isso fica separado de Armazenamento.
+ * Cópias de segurança em arquivos, com o arquivo local ou com o banco de dados.
  */
 export interface Copias {
   pasta: string;
@@ -248,9 +247,8 @@ export interface Copias {
 }
 
 /**
- * Único ponto de contato do sistema com a gravação. Hoje a implementação é um
- * arquivo local (arquivo.ts). Para usar um banco de dados, basta criar outra
- * implementação desta interface e trocá-la em index.ts.
+ * Único ponto de contato do sistema com a gravação. Há duas implementações, um
+ * banco Postgres (postgres.ts) e um arquivo local (arquivo.ts); index.ts escolhe.
  */
 export interface Armazenamento extends Leitura {
   /** Ou grava tudo o que foi feito dentro da função, ou não grava nada. */

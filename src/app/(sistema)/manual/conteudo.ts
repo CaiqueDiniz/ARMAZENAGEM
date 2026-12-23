@@ -188,7 +188,7 @@ export const CAPITULOS: Capitulo[] = [
     duvidas: [
       [
         "O sistema não abre e diz que o arquivo de dados está danificado.",
-        "No computador que roda o sistema: pare o sistema, abra a pasta dos dados, renomeie sistema.json, copie para lá a cópia mais nova da pasta copias com o nome sistema.json e ligue o sistema de novo.",
+        "Isto só acontece sem o banco de dados. No computador que roda o sistema: pare o sistema, abra a pasta dos dados, renomeie sistema.json, copie para lá a cópia mais nova da pasta copias com o nome sistema.json e ligue o sistema de novo.",
       ],
     ],
   },
