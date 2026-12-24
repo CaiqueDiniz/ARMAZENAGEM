@@ -32,6 +32,7 @@ const FILTROS: Record<Exclude<CampoFiltro, "placa">, { rotulo: string; todos: st
   status: { rotulo: "Situação", todos: "Todas" },
   local: { rotulo: "Equipamento ou setor", todos: "Todos" },
   motivo: { rotulo: "Motivo", todos: "Todos" },
+  turno: { rotulo: "Turno", todos: "Todos" },
 };
 
 export default async function PaginaRelatorios({ searchParams }: { searchParams: Promise<Parametros> }) {

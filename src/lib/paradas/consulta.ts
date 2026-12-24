@@ -1,5 +1,5 @@
 import type { Carga, Leitura, Parada } from "../dados/tipos";
-import { limitesDoPeriodo } from "../datas";
+import { diaDaUnidade, limitesDoPeriodo, limitesDoTurno, somarDias } from "../datas";
 import { codigoDo, UNIDADE } from "./locais";
 
 const MINUTO_MS = 60000;
@@ -47,18 +47,37 @@ export function minutosInterrompidos(
   return Math.floor(total / MINUTO_MS);
 }
 
-export type FiltroParadas = { de: string; ate: string; local?: string; motivo?: string };
+export type FiltroParadas = { de: string; ate: string; local?: string; motivo?: string; turno?: string };
 export type ResumoParadas = { nome: string; vezes: number; minutos: number };
 
 export async function consultarParadas(dados: Leitura, filtro: FiltroParadas, agora = Date.now()) {
-  const { inicio, fim } = limitesDoPeriodo(filtro.de, filtro.ate);
+  const periodo = limitesDoPeriodo(filtro.de, filtro.ate);
+  const turno = filtro.turno ? (await dados.listar("turnos")).find((t) => t.id === filtro.turno && t.ativo) : undefined;
+
+  /** O período todo ou, com turno, só as horas dele em cada dia que a parada alcança. */
+  const janelasDa = (p: Parada) => {
+    if (!filtro.turno) return [periodo];
+    if (!turno) return [];
+    const primeiro = somarDias(diaDaUnidade(new Date(p.inicio)), -1);
+    const ultimo = diaDaUnidade(new Date(p.fim ?? agora));
+    const janelas: { inicio: number; fim: number }[] = [];
+    for (let d = primeiro > filtro.de ? primeiro : filtro.de; d <= ultimo && d <= filtro.ate; d = somarDias(d, 1)) {
+      const janela = limitesDoTurno(turno, d);
+      if (janela) janelas.push(janela);
+    }
+    return janelas;
+  };
+
   const paradas = (await dados.listar("paradas"))
     .filter((p) => (!filtro.local || codigoDo(p.local) === filtro.local) && (!filtro.motivo || p.motivoId === filtro.motivo))
     .flatMap((p) => {
-      const t = trecho(p, inicio, fim, agora);
+      const janelas = janelasDa(p);
+      const trechos = janelas.map((j) => trecho(p, j.inicio, j.fim, agora)).filter((t) => t !== null);
       // Uma parada que acabou de começar ainda não tem duração, mas já conta.
-      const comecouAgora = !p.fim && Date.parse(p.inicio) < fim && Date.parse(p.inicio) >= inicio;
-      return t || comecouAgora ? [{ ...p, minutos: t ? Math.floor((t[1] - t[0]) / MINUTO_MS) : 0 }] : [];
+      const comeco = Date.parse(p.inicio);
+      const comecouAgora = !p.fim && janelas.some((j) => comeco < j.fim && comeco >= j.inicio);
+      const duracao = trechos.reduce((s, [de, ate]) => s + ate - de, 0);
+      return trechos.length || comecouAgora ? [{ ...p, minutos: Math.floor(duracao / MINUTO_MS) }] : [];
     })
     .sort((a, b) => b.inicio.localeCompare(a.inicio));
 

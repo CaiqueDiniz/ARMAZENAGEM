@@ -9,7 +9,7 @@ import { codigoDo, listarLocais } from "../paradas/locais";
 import { escreverMinutos, escreverNumero, escreverPlaca, escreverToneladas } from "../texto";
 import type { Celula, Coluna, Relatorio, SecaoRelatorio } from "./tipos";
 
-export const CAMPOS = ["produto", "placa", "silo", "tombador", "status", "local", "motivo"] as const;
+export const CAMPOS = ["produto", "placa", "silo", "tombador", "status", "local", "motivo", "turno"] as const;
 export type CampoFiltro = (typeof CAMPOS)[number];
 export type FiltroRelatorio = { de: string; ate: string } & Partial<Record<CampoFiltro, string>>;
 
@@ -42,7 +42,7 @@ export const RELATORIOS = {
     titulo: "Desempenho",
     descricao: "Descargas, peso e tempos médios por dia, turno e tombador.",
     periodo: "Fim da descarga",
-    campos: ["produto", "tombador"],
+    campos: ["produto", "tombador", "turno"],
   },
   movimentacoes: {
     titulo: "Movimentações",
@@ -409,17 +409,19 @@ const ROTULOS: Record<CampoFiltro, string> = {
   status: "Situação",
   local: "Equipamento ou setor",
   motivo: "Motivo",
+  turno: "Turno",
 };
 
 export type Opcao = { valor: string; rotulo: string; grupo?: string };
 
 /** Valores possíveis de cada filtro de escolha. A placa é digitada. */
 export async function listarOpcoes(dados: Leitura): Promise<Record<Exclude<CampoFiltro, "placa">, Opcao[]>> {
-  const [produtos, silos, tombadores, motivos, locais] = await Promise.all([
+  const [produtos, silos, tombadores, motivos, turnos, locais] = await Promise.all([
     listarCadastro(dados, "produtos"),
     listarCadastro(dados, "silos"),
     listarCadastro(dados, "tombadores"),
     listarCadastro(dados, "paradas"),
+    dados.listar("turnos"),
     listarLocais(dados),
   ]);
   const doCadastro = (lista: { id: string; nome: string }[]) => lista.map((c) => ({ valor: c.id, rotulo: c.nome }));
@@ -428,6 +430,10 @@ export async function listarOpcoes(dados: Leitura): Promise<Record<Exclude<Campo
     silo: doCadastro(silos),
     tombador: doCadastro(tombadores),
     motivo: doCadastro(motivos),
+    turno: turnos
+      .filter((t) => t.ativo)
+      .sort((a, b) => a.inicio.localeCompare(b.inicio))
+      .map((t) => ({ valor: t.id, rotulo: `${t.nome}, ${t.inicio} às ${t.fim}` })),
     status: LISTA_STATUS.map((s: StatusCarga) => ({ valor: s, rotulo: STATUS[s].rotulo })),
     local: locais.flatMap((g) => g.locais.map((l) => ({ valor: codigoDo(l), rotulo: l.nome, grupo: g.rotulo }))),
   };

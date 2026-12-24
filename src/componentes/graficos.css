@@ -1,0 +1,77 @@
+/* Gráficos e cartões da tela de indicadores. */
+.grafico-barra {
+  transform-origin: bottom;
+}
+
+.grafico-faixa {
+  transform-origin: left;
+}
+
+.esqueleto {
+  border-radius: 0.375rem;
+  background: var(--color-linha);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grafico-barra {
+    animation: crescer-altura 450ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+    transition: height 350ms ease-out;
+  }
+
+  .grafico-faixa {
+    animation: crescer-largura 450ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+    transition: width 350ms ease-out;
+  }
+
+  .grafico-rosca {
+    animation: girar-rosca 500ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .grafico-rosca circle {
+    transition: stroke-dasharray 350ms ease-out;
+  }
+
+  .resultados {
+    animation: aparecer 220ms ease-out;
+  }
+
+  /* Só aparece se demorar: numa consulta rápida, piscaria. */
+  .carregando {
+    animation: aparecer 200ms 180ms ease-out backwards;
+  }
+
+  .esqueleto {
+    animation: pulsar 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes crescer-altura {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes crescer-largura {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes girar-rosca {
+  from {
+    rotate: -40deg;
+    opacity: 0;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulsar {
+  to {
+    opacity: 0.45;
+  }
+}

@@ -6,16 +6,17 @@
   --color-transparent: transparent;
 
   /* Azul escuro e branco são a base; as demais cores só indicam situação. */
-  --color-marinho: #0b2149;
-  --color-marinho-claro: #1b3a70;
-  --color-azul: #1a4fa0;
-  --color-azul-escuro: #133d80;
+  --color-marinho: #0d2145;
+  --color-marinho-claro: #244875;
+  --color-azul: #194c97;
+  --color-azul-escuro: #143f7e;
   --color-ceu: #dce8f8;
-  --color-gelo: #f4f7fc;
-  --color-linha: #d3ddec;
+  --color-gelo: #f5f7fa;
+  --color-linha: #e2e8f0;
   --color-contorno: #7f90ad;
-  --color-tinta: #10203f;
-  --color-tinta-suave: #52617e;
+  --color-tinta: #0f172a;
+  /* Um pouco mais escuro que #64748b, que sobre o fundo cinza fica abaixo do contraste mínimo. */
+  --color-tinta-suave: #5a6a82;
 
   --color-verde: #17694a;
   --color-verde-fundo: #def3e8;
@@ -23,6 +24,14 @@
   --color-ambar-fundo: #ffedc9;
   --color-vermelho: #ab241c;
   --color-vermelho-fundo: #fde6e3;
+
+  /* Só para ícones: em texto, o contraste não basta. */
+  --color-verde-vivo: #059669;
+  --color-verde-claro: #dcf5ea;
+  --color-ambar-vivo: #d97706;
+  --color-ambar-claro: #fef3db;
+  --color-ardosia: #52647f;
+  --color-ardosia-claro: #e8edf4;
 
   --font-sans: "Barlow", "Segoe UI", sans-serif;
   --font-estreita: "Barlow Semi Condensed", "Barlow", "Segoe UI", sans-serif;
@@ -60,6 +69,13 @@
 }
 
 @layer components {
+  .cartao {
+    border: 1px solid var(--color-linha);
+    border-radius: 0.75rem;
+    background: var(--color-white);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  }
+
   .botao {
     display: inline-flex;
     align-items: center;
@@ -153,20 +169,35 @@
   background: rgb(11 33 73 / 0.55);
 }
 
-/* Mapa da unidade: a plataforma sobe quando a descarga começa. */
-.plataforma {
-  transform-origin: 104px 66px;
+/* Menu lateral */
+.menu-rolagem {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
 }
 
-/* Painel de TV: em tela cheia somem os controles. */
-:fullscreen .so-janela {
-  display: none;
+/* Fechado, o grupo também sai da ordem do teclado. */
+.menu-grupo {
+  display: grid;
+  grid-template-rows: 1fr;
 }
 
-@media (display-mode: fullscreen) {
-  .so-janela {
-    display: none;
-  }
+.menu-grupo[data-fechado] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+.menu-gaveta {
+  margin: 0 auto 0 0;
+  width: min(18rem, 88vw);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  background: var(--color-marinho);
+  color: var(--color-white);
+}
+
+.menu-gaveta::backdrop {
+  background: rgb(15 23 42 / 0.5);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -174,8 +205,66 @@
     animation: abrir-gaveta 180ms ease-out;
   }
 
-  .plataforma {
-    transition: transform 1.2s ease-in-out;
+  .menu-lateral {
+    transition: width 220ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .conteudo {
+    transition: margin-left 220ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .menu-rotulo {
+    transition: opacity 160ms;
+  }
+
+  .menu-seta {
+    transition: rotate 180ms;
+  }
+
+  .menu-grupo {
+    transition:
+      grid-template-rows 200ms ease-out,
+      visibility 200ms;
+  }
+
+  .menu-gaveta[open] {
+    animation: abrir-menu 200ms ease-out;
+  }
+
+  .menu-conta:popover-open {
+    animation: surgir 140ms ease-out;
+  }
+
+  .numero-mudou {
+    animation: numero-mudou 700ms ease-out;
+  }
+}
+
+@keyframes abrir-menu {
+  from {
+    transform: translateX(-3rem);
+    opacity: 0;
+  }
+}
+
+@keyframes surgir {
+  from {
+    transform: translateY(0.375rem);
+    opacity: 0;
+  }
+}
+
+@keyframes numero-mudou {
+  from {
+    transform: translateY(0.375rem);
+    opacity: 0;
+    color: var(--color-azul);
+  }
+
+  60% {
+    transform: none;
+    opacity: 1;
+    color: var(--color-azul);
   }
 }
 

@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
 import { consultarIndicadores } from "@/lib/indicadores";
+import { consultarParadas } from "@/lib/paradas/consulta";
+import { montarRelatorio } from "@/lib/relatorios/montar";
 import { inserirCarga, novoArmazenamento } from "./apoio";
 
 // Horários em UTC; a unidade está três horas atrás.
@@ -71,4 +73,59 @@ test("carga que ainda não saiu não entra na média de permanência", async () 
   const r = await consultarIndicadores(dados, { de: "2026-03-02", ate: "2026-03-02" });
   expect(r.total.medias.permanencia).toBe(220);
   expect(r.total.acima.permanencia).toEqual({ cargas: 0, de: 1 });
+});
+
+test("turno que vira a noite conta inteiro no dia em que começou", async () => {
+  const { dados } = novoArmazenamento();
+  const turnoC = (await dados.listar("turnos")).find((t) => t.nome === "Turno C")!;
+  const [t1] = await dados.listar("tombadores");
+  await inserirCarga(dados, { marcos: marcos("2026-03-02", 5) }); // 02:00 do dia 2: turno que começou no dia 1
+  await inserirCarga(dados, { marcos: marcos("2026-03-02", 12) }); // 09:00, turno A
+  await inserirCarga(dados, { marcos: marcos("2026-03-03", 2) }); // 23:00 do dia 2
+  await inserirCarga(dados, { marcos: marcos("2026-03-03", 8) }); // 05:00 do dia 3, mesmo turno
+  await inserirCarga(dados, { marcos: marcos("2026-03-03", 9) }); // 06:00 do dia 3: já é o turno A
+  const [motivo] = await dados.listar("motivosParada");
+  await dados.transacao((tx) =>
+    tx.inserir("paradas", {
+      motivoId: motivo.id, motivoNome: motivo.nome, natureza: motivo.natureza,
+      local: { tipo: "tombador", id: t1.id, nome: t1.nome }, cargaId: null, cargaPlaca: null,
+      // Das 21:00 às 07:00: oito horas caem no turno.
+      inicio: "2026-03-03T00:00:00.000Z", fim: "2026-03-03T10:00:00.000Z",
+      observacao: null, abertaPor: "x", encerradaPor: "x",
+    }),
+  );
+
+  const filtro = { de: "2026-03-02", ate: "2026-03-02", turno: turnoC.id };
+  const r = await consultarIndicadores(dados, filtro);
+  expect(r.total.descargas).toBe(2);
+  expect(r.porParte.map((d) => [d.nome, d.descargas])).toEqual([["02/03/2026", 2]]);
+  expect(r.porTurno.map((t) => t.nome)).toEqual(["Turno C"]);
+  expect(r.porHora.map((h) => h.id)).toEqual(["22", "23", "00", "01", "02", "03", "04", "05"]);
+  expect(r.porHora.filter((h) => h.descargas).map((h) => h.id)).toEqual(["23", "05"]);
+  expect((await consultarParadas(dados, filtro)).minutos).toBe(480);
+  expect((await consultarParadas(dados, { ...filtro, turno: undefined })).minutos).toBe(180);
+
+  const relatorio = await montarRelatorio(dados, "desempenho", filtro);
+  expect(relatorio.resumo[0]).toEqual(["Descargas", "2"]);
+  expect(relatorio.filtros).toEqual([["Turno", "Turno C, 22:00 às 06:00"]]);
+
+  // Turno que não existe não pode virar "todos".
+  expect((await consultarIndicadores(dados, { ...filtro, turno: "x" })).total.descargas).toBe(0);
+});
+
+test("horas e produtos fecham com o total, sem recusadas nem canceladas", async () => {
+  const { dados } = novoArmazenamento();
+  const [, outro] = await dados.listar("produtos");
+  await inserirCarga(dados, { marcos: marcos("2026-03-02", 12) });
+  await inserirCarga(dados, { marcos: marcos("2026-03-02", 12), produtoId: outro.id, produtoNome: "Nome antigo", pesoBruto: 90000 });
+  const { entrada, fimClassificacao } = marcos("2026-03-02", 12);
+  await inserirCarga(dados, { marcos: { entrada, fimClassificacao }, status: "recusada" });
+  await inserirCarga(dados, { marcos: { entrada }, status: "cancelada" });
+
+  const r = await consultarIndicadores(dados, { de: "2026-03-02", ate: "2026-03-02" });
+  expect([r.total.descargas, r.entradas, r.recusadas]).toEqual([2, 3, 1]);
+  expect(r.total.minutosDescarga).toBe(60);
+  expect(r.porProduto.map((p) => [p.nome, p.kg])).toEqual([[outro.nome, 80000], [expect.any(String), 40000]]);
+  expect(r.porHora).toHaveLength(24);
+  expect(r.porHora.find((h) => h.id === "09")).toMatchObject({ descargas: 2, kg: 120000 });
 });

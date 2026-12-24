@@ -68,3 +68,16 @@ export function turnoDoHorario(turnos: Turno[], agora: string): Turno | null {
     }) ?? null
   );
 }
+
+/** Dia em que o turno começou. Depois da meia-noite, o turno que vira a noite ainda é o da véspera. */
+export function diaDoTurno(turno: Pick<Turno, "inicio" | "fim">, data: Date): string {
+  const dia = diaDaUnidade(data);
+  return turno.inicio >= turno.fim && horaDaUnidade(data) < turno.fim ? somarDias(dia, -1) : dia;
+}
+
+/** Começo e fim do turno que começa no dia, o fim sem incluir. */
+export function limitesDoTurno(turno: Pick<Turno, "inicio" | "fim">, dia: string): { inicio: number; fim: number } | null {
+  const inicio = lerDataHora(`${dia}T${turno.inicio}`);
+  const fim = lerDataHora(`${turno.inicio < turno.fim ? dia : somarDias(dia, 1)}T${turno.fim}`);
+  return inicio && fim ? { inicio: inicio.getTime(), fim: fim.getTime() } : null;
+}

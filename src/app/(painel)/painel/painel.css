@@ -1,0 +1,773 @@
+/*
+ * Painel de TV. O tema escuro troca as cores só aqui dentro: os componentes são
+ * os mesmos das outras telas.
+ */
+.painel-tv {
+  --color-tinta: #ffffff;
+  --color-tinta-suave: #a3b8d1;
+  --color-linha: #2b415d;
+  --color-contorno: #5e7ba3;
+  --color-azul: #7db5ff;
+  --color-azul-escuro: #a9ccff;
+  --color-ceu: #1b365c;
+  --color-verde: #4adeb0;
+  --color-verde-vivo: #4adeb0;
+  --color-verde-fundo: #133c45;
+  --color-verde-claro: #133c45;
+  --color-ambar: #f5c76b;
+  --color-ambar-vivo: #f5c76b;
+  --color-ambar-fundo: #3b3427;
+  --color-ambar-claro: #3b3427;
+  --color-vermelho: #ff9c9c;
+  --color-vermelho-fundo: #4d2230;
+  --color-ardosia: #a3b8d1;
+  --color-ardosia-claro: #23395a;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: 1rem;
+  background: #081426;
+  color: var(--color-tinta);
+  line-height: 1.3;
+}
+
+.painel-tv .cartao {
+  border-color: #2b415d;
+  background: #12253f;
+  box-shadow: none;
+}
+
+/* A placa continua com as cores de verdade. */
+.tv-placa {
+  --color-marinho: #0d2145;
+  --color-azul: #194c97;
+  display: block;
+  flex: none;
+  line-height: 1;
+}
+
+.tv-placa > span {
+  display: block;
+  border-width: 0.05em;
+  border-radius: 0.12em;
+}
+
+.tv-suave {
+  color: var(--color-tinta-suave);
+  font-size: 0.9em;
+}
+
+.tv-vazio {
+  color: var(--color-tinta-suave);
+}
+
+/* Estrutura */
+.tv-quadro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.tv-conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.tv-conteudo > * {
+  min-width: 0;
+}
+
+/* Cabeçalho */
+.tv-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.tv-logo {
+  width: auto;
+  height: 2.5rem;
+}
+
+.tv-cabecalho h1 {
+  padding-left: 1.25rem;
+  border-left: 1px solid #2b415d;
+  font-size: 1.5rem;
+}
+
+.tv-controles {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.tv-controle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid #2b415d;
+  border-radius: 0.375rem;
+  color: var(--color-tinta-suave);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tv-controle:hover,
+.tv-controle:focus-visible {
+  border-color: #5e7ba3;
+  color: var(--color-white);
+}
+
+/* Em tela cheia, os controles só aparecem com o mouse ou o teclado no cabeçalho. */
+:fullscreen .tv-cabecalho:not(:hover, :has(:focus-visible)) .tv-controles {
+  opacity: 0;
+}
+
+.tv-situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  line-height: 1.2;
+}
+
+.tv-situacao > * + * {
+  padding-left: 1.25rem;
+  border-left: 1px solid #2b415d;
+}
+
+.tv-relogio {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tv-hora {
+  font-family: var(--font-estreita);
+  font-size: 3.25rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Títulos e listas que alternam */
+.tv-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.tv-titulo > :first-child {
+  flex: 1;
+  margin: 0;
+}
+
+.tv-titulo h2 {
+  font-size: 1.375rem;
+}
+
+.tv-pagina-atual {
+  flex: none;
+  color: var(--color-tinta-suave);
+  font-size: 0.875rem;
+}
+
+.tv-lista {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.tv-alterna {
+  flex: 1;
+  min-width: 0;
+}
+
+.tv-cartoes {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Fluxo */
+.painel-tv .fluxo-cartao {
+  padding: 0.5rem 1rem;
+}
+
+.painel-tv .fluxo-icone {
+  width: 3rem;
+  height: 3rem;
+}
+
+.painel-tv .fluxo-icone svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.painel-tv .fluxo-ligacao {
+  color: #5e7ba3;
+}
+
+.painel-tv .fluxo-numero {
+  font-size: 3rem;
+}
+
+.painel-tv .fluxo-texto {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.875rem;
+  font-size: 1.125rem;
+  text-align: left;
+}
+
+/* Os ícones também acompanham o tamanho da tela. */
+.painel-tv .indicador-equipamento svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+/* Tombadores */
+.tv-tombador {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem;
+}
+
+.tv-tombador h3 {
+  font-size: 1.5rem;
+}
+
+.tv-tombador .indicador-equipamento {
+  font-size: 1rem;
+}
+
+.tv-tombador-conteudo {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.tv-tombador-dados {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tv-parada {
+  display: grid;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--color-ambar-fundo);
+  color: var(--color-ambar);
+  line-height: 1.25;
+}
+
+.tv-caminhao {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.tv-caminhao .tv-placa {
+  font-size: 2.125rem;
+}
+
+.tv-numero-carga {
+  display: block;
+}
+
+.tv-produto {
+  min-width: 0;
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+.tv-tempo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.625rem;
+}
+
+.tv-tempo strong {
+  font-family: var(--font-estreita);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.tv-livre {
+  font-size: 1.25rem;
+}
+
+/* Pátio */
+.tv-patio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.tv-chamados {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tv-chamado {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #2b415d;
+  border-radius: 0.5rem;
+  font-family: var(--font-estreita);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.tv-chamado .tv-placa {
+  font-size: 2rem;
+}
+
+/* Chamado há pouco */
+[data-recente] > .tv-chamado {
+  border-color: #7db5ff;
+  background: #194c97;
+}
+
+.tv-fila-area {
+  padding-top: 0.625rem;
+  border-top: 1px solid #2b415d;
+}
+
+.tv-fila {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tv-fila > li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.tv-fila .tv-placa {
+  font-size: 1.375rem;
+}
+
+.tv-posicao {
+  flex: none;
+  width: 1.5em;
+  font-family: var(--font-estreita);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Silos e armazéns */
+.tv-silo {
+  padding: 0.5rem 0.875rem 0.625rem;
+}
+
+.tv-silo-conteudo {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.375rem;
+  line-height: 1.25;
+}
+
+.tv-silo-desenho {
+  flex: none;
+  width: 6rem;
+}
+
+/* Sem espaço, fica o texto. */
+@container (width < 14rem) {
+  .tv-silo-desenho {
+    display: none;
+  }
+}
+
+/* Alertas */
+.tv-alertas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #2b415d;
+  border-radius: 0.75rem;
+  background: #12253f;
+}
+
+.tv-alertas[data-ativo] {
+  border-color: #f87171;
+}
+
+.tv-alertas-total {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-verde);
+  font-size: 1.25rem;
+}
+
+.tv-alertas[data-ativo] .tv-alertas-total {
+  color: var(--color-white);
+}
+
+.tv-alertas-total svg {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+
+.tv-alertas[data-ativo] .tv-alertas-total svg {
+  color: #f87171;
+}
+
+.tv-alertas-total strong {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 0.9;
+}
+
+.tv-alertas .tv-lista {
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tv-ocorrencias {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.tv-ocorrencia {
+  min-width: 0;
+  padding-left: 0.75rem;
+  border-left: 0.25rem solid #f87171;
+  line-height: 1.25;
+}
+
+.tv-ocorrencia[data-cor="ambar"] {
+  border-color: #f5c76b;
+}
+
+.tv-ocorrencia-alvo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-estreita);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.tv-ocorrencia-alvo strong {
+  flex: none;
+  color: #ff9c9c;
+  font-weight: 600;
+}
+
+.tv-ocorrencia[data-cor="ambar"] .tv-ocorrencia-alvo strong {
+  color: #f5c76b;
+}
+
+/* Desenhos: o mesmo traço, com metal claro para aparecer no fundo escuro. */
+.painel-tv .tb {
+  --metal: #8fa6c4;
+}
+
+.painel-tv .tb-cobertura {
+  stroke: #47617f;
+}
+
+.painel-tv .tb-piso {
+  fill: #0b1a30;
+}
+
+.painel-tv .tb-concreto {
+  stroke: #6f88a8;
+}
+
+.painel-tv :is(.tb-viga, .tb-chassi) {
+  fill: #5b7cab;
+}
+
+.painel-tv .tb-reforco {
+  stroke: #a9c0de;
+}
+
+.painel-tv .tb-pino {
+  stroke: #5b7cab;
+}
+
+.painel-tv .tb-camisa {
+  stroke: #7f9cc4;
+}
+
+.painel-tv .tb-anel {
+  stroke: #c9d8ec;
+}
+
+.painel-tv .tb-estagio {
+  stroke: #a5b7cf;
+}
+
+.painel-tv .tb-haste {
+  stroke: #dfe8f3;
+}
+
+.painel-tv .tb-cabine {
+  fill: #3f7fd6;
+}
+
+.painel-tv .tb-vidro {
+  fill: #dce8f8;
+}
+
+.painel-tv .tb-pneu {
+  fill: #050c18;
+  stroke: #b9c9de;
+}
+
+.painel-tv .tb-moega {
+  stroke: #8fb0d8;
+}
+
+.painel-tv .tb-grelha {
+  stroke: #c9d8ec;
+}
+
+.painel-tv .ar-porta {
+  fill: #2f66b5;
+}
+
+.painel-tv .ar-sombra {
+  fill: #050c18;
+  opacity: 0.5;
+}
+
+/* Na TV, tudo é medido pela altura da tela: a mesma composição de 720p a 4K. */
+@media (min-width: 60rem) and (min-aspect-ratio: 4/3) {
+  html:has(.painel-tv) {
+    font-size: min(100vh / 54, 100vw / 96);
+  }
+
+  .painel-tv {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .tv-cabecalho {
+    flex-wrap: nowrap;
+  }
+
+  /* Sem conexão, o aviso toma o lugar do título e não empurra o resto da tela. */
+  .painel-tv [data-sem-conexao] p {
+    position: absolute;
+    z-index: 1;
+    top: 1rem;
+    left: 12.75rem;
+    width: 26rem;
+    margin: 0;
+    padding: 0.375rem 1rem;
+    background: #f5c76b;
+    color: #081426;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .painel-tv [data-sem-conexao] svg {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .painel-tv:has([data-sem-conexao]) h1 {
+    visibility: hidden;
+  }
+
+  .tv-conteudo {
+    grid-template:
+      "fluxo fluxo" auto
+      "tombadores patio" minmax(0, 1fr)
+      "silos patio" auto
+      "alertas alertas" auto
+      / minmax(0, 1fr) 24rem;
+  }
+
+  .tv-fluxo {
+    grid-area: fluxo;
+  }
+
+  .tv-tombadores {
+    grid-area: tombadores;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tv-tombadores .tv-lista {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .tv-cartoes {
+    grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  /* O desenho usa o espaço que sobra dos dados, na forma que o cartão tiver. */
+  .tv-tombador {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .tv-tombador-area {
+    flex: 1;
+    min-height: 0;
+    margin-top: 0.5rem;
+    container-type: size;
+  }
+
+  .tv-tombador-conteudo {
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100%;
+    margin: 0;
+  }
+
+  /* Todos com a mesma altura de dados, para os desenhos ficarem alinhados. */
+  .tv-tombador-dados {
+    align-content: start;
+    min-height: 8.25rem;
+  }
+
+  .tv-desenho {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    container-type: size;
+  }
+
+  .tv-desenho .tb {
+    width: min(100cqw, 100cqh * 360 / 222);
+    max-width: none;
+  }
+
+  @container (min-aspect-ratio: 2) {
+    .tv-tombador-conteudo {
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.4fr);
+      align-items: center;
+    }
+
+    .tv-tombador-dados {
+      min-height: 0;
+    }
+
+    .tv-desenho {
+      height: 100%;
+    }
+  }
+
+  /* Duas fileiras: cartões baixos. */
+  @container (height < 10rem) {
+    .tv-caminhao {
+      gap: 0.625rem;
+    }
+
+    .tv-caminhao .tv-placa {
+      font-size: 1.5rem;
+    }
+
+    .tv-tombador-dados {
+      gap: 0.25rem;
+    }
+
+    .tv-tempo strong {
+      font-size: 1.5rem;
+    }
+
+    .tv-parada {
+      padding: 0.125rem 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .tv-parada > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* O que é da parada vale mais que os detalhes, quando não cabe tudo. */
+    .tv-numero-carga,
+    .tv-tombador-dados:has(.tv-parada) :is(.tv-a-caminho, .tv-tempo > .tv-suave) {
+      display: none;
+    }
+  }
+
+  .tv-patio {
+    grid-area: patio;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .tv-fila-area {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .tv-silos {
+    grid-area: silos;
+  }
+
+  .tv-alertas {
+    grid-area: alertas;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 5.75rem;
+    padding: 0.625rem 1rem;
+  }
+
+  .tv-alertas .tv-lista {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .tv-alertas .tv-lista > .tv-ocorrencia {
+    flex: none;
+    width: 20rem;
+  }
+
+  .tv-ocorrencias {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tv-alterna {
+    animation: tv-surgir 600ms ease-out;
+  }
+
+  .tv-controles {
+    transition: opacity 200ms;
+  }
+}
+
+@keyframes tv-surgir {
+  from {
+    opacity: 0;
+  }
+}

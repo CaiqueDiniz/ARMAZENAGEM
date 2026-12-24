@@ -1,0 +1,289 @@
+/* Tombadores da página inicial. As cores de metal e de grão só existem no desenho. */
+.tb {
+  --metal: #94a3b8;
+  --grao: #dbb46a;
+  position: relative;
+  width: 100%;
+  max-width: 23rem;
+  margin-inline: auto;
+}
+
+.tb-desenho {
+  display: block;
+  width: 100%;
+  aspect-ratio: 360 / 222;
+  overflow: visible;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tb-cobertura {
+  stroke: #d5dde8;
+}
+
+.tb-piso {
+  fill: #edf1f6;
+}
+
+.tb-concreto {
+  stroke: var(--metal);
+  stroke-width: 2;
+}
+
+.tb-viga,
+.tb-chassi {
+  fill: var(--color-marinho);
+}
+
+.tb-reforco {
+  stroke: #5d779c;
+  stroke-width: 1;
+}
+
+.tb-pino {
+  fill: var(--color-white);
+  stroke: var(--color-marinho);
+  stroke-width: 2;
+}
+
+.tb-camisa {
+  stroke: var(--color-marinho-claro);
+  stroke-width: 11;
+  stroke-linecap: butt;
+}
+
+.tb-anel {
+  stroke: var(--color-marinho);
+  stroke-width: 3;
+}
+
+.tb-estagio {
+  stroke: #6b7f9b;
+  stroke-width: 8;
+  stroke-linecap: butt;
+}
+
+.tb-haste {
+  stroke: #b4c0cf;
+  stroke-width: 5;
+  stroke-linecap: butt;
+}
+
+.tb-carga {
+  fill: var(--grao);
+}
+
+.tb-carroceria {
+  fill: #f3f6fa;
+  stroke: var(--color-marinho);
+}
+
+.tb-costela {
+  stroke: var(--metal);
+}
+
+.tb-friso {
+  stroke: var(--color-marinho);
+}
+
+.tb-tampa {
+  stroke: var(--color-marinho);
+  stroke-width: 3;
+}
+
+.tb-protecao {
+  stroke: var(--metal);
+  stroke-width: 2;
+}
+
+.tb-cabine {
+  fill: var(--color-azul);
+  stroke: var(--color-marinho);
+}
+
+.tb-vidro {
+  fill: var(--color-ceu);
+  stroke: var(--color-marinho);
+}
+
+.tb-detalhe {
+  stroke: var(--color-marinho);
+}
+
+.tb-escape {
+  stroke: var(--metal);
+  stroke-width: 3;
+}
+
+.tb-pneu {
+  fill: var(--color-marinho);
+  stroke: var(--color-white);
+  stroke-width: 1;
+}
+
+.tb-roda {
+  fill: var(--metal);
+}
+
+.tb-moega {
+  stroke: var(--color-marinho-claro);
+  stroke-width: 2.5;
+}
+
+.tb-grelha {
+  stroke: var(--color-marinho);
+}
+
+/* Do fim da carroceria ao fundo da moega, nas medidas do desenho (360 x 222). */
+.tb-graos {
+  position: absolute;
+  left: calc(264 / 360 * 100%);
+  top: calc(149 / 222 * 100%);
+  width: calc(44 / 360 * 100%);
+  height: calc(59 / 222 * 100%);
+  overflow: hidden;
+  opacity: 0;
+}
+
+.tb-graos svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--grao);
+}
+
+/* Posições. O ângulo e o curso do cilindro saem da posição da base e do pino na plataforma. */
+.tb-plataforma {
+  transform-origin: 262px 174px;
+}
+
+.tb-cilindro {
+  transform: rotate(-104.9deg);
+}
+
+.tb-tampa {
+  transform-origin: 262px 118px;
+}
+
+.tb-carga {
+  transform-origin: 180px 119px;
+}
+
+.tb-caminhao {
+  opacity: 0;
+  transform: translateX(-1.5rem);
+}
+
+.tb[data-caminhao] .tb-caminhao {
+  opacity: 1;
+  transform: none;
+}
+
+.tb[data-inclinado] .tb-plataforma {
+  transform: rotate(25deg);
+}
+
+.tb[data-inclinado] .tb-cilindro {
+  transform: rotate(-91.9deg);
+}
+
+.tb[data-inclinado] .tb-estagio {
+  transform: translateX(20px);
+}
+
+.tb[data-inclinado] .tb-haste {
+  transform: translateX(40.4px);
+}
+
+.tb[data-inclinado] .tb-tampa {
+  transform: rotate(-32deg);
+}
+
+.tb[data-inclinado] .tb-carga {
+  transform: scaleY(0.45);
+}
+
+.tb[data-estado="descarregando"] .tb-graos {
+  opacity: 1;
+}
+
+.tb[data-estado="manutencao"] {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tb {
+    transition:
+      filter 600ms,
+      opacity 600ms;
+  }
+
+  /* O mesmo tempo e a mesma curva em todas as peças: é o que mantém a haste presa à plataforma. */
+  .tb-plataforma,
+  .tb-cilindro,
+  .tb-estagio,
+  .tb-haste {
+    transition: transform 2s cubic-bezier(0.45, 0, 0.3, 1);
+  }
+
+  .tb-tampa {
+    transition: transform 500ms ease-out;
+  }
+
+  .tb-carga {
+    transition: transform 2s ease-in-out;
+  }
+
+  /* Ao subir, a tampa e os grãos esperam a plataforma. */
+  .tb[data-inclinado] .tb-tampa {
+    transition: transform 600ms ease-out 1.5s;
+  }
+
+  .tb[data-inclinado] .tb-carga {
+    transition: transform 6s ease-out 2s;
+  }
+
+  .tb-graos {
+    transition: opacity 250ms;
+  }
+
+  .tb[data-estado="descarregando"] .tb-graos {
+    transition: opacity 400ms 1.8s;
+  }
+
+  .tb[data-estado="descarregando"] .tb-graos svg {
+    animation: cair 1s linear infinite;
+  }
+
+  .tb[data-estado="descarregando"] .tb-graos svg + svg {
+    animation-duration: 1.4s;
+  }
+
+  /* Sem conexão, não se sabe se a descarga continua. */
+  body:has([data-sem-conexao]) .tb-graos svg {
+    animation-play-state: paused !important;
+  }
+
+  /* Ao sair, o caminhão espera a plataforma baixar; ao chegar, só aparece. */
+  .tb-caminhao {
+    transition:
+      opacity 500ms 1.7s,
+      transform 700ms ease-in 1.5s;
+  }
+
+  .tb[data-caminhao] .tb-caminhao {
+    transition: opacity 600ms;
+  }
+}
+
+/* Uma repetição da folha: 25 de 44 na largura e 58 de 59 na altura. */
+@keyframes cair {
+  to {
+    transform: translate(calc(25 / 44 * 100%), calc(58 / 59 * 100%));
+  }
+}

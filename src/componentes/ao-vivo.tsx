@@ -7,6 +7,19 @@ import { escreverMinutos } from "@/lib/texto";
 
 const DESTAQUE_MS = 2 * 60000;
 const Agora = createContext(0);
+const SemConexao = createContext(false);
+const Confirmado = createContext(0);
+
+/** Hora da unidade em milissegundos, acertada pelo servidor. Anda a cada dez segundos. */
+export const useAgora = () => useContext(Agora);
+
+/** Verdadeiro quando as últimas perguntas ao servidor falharam. */
+export const useSemConexao = () => useContext(SemConexao);
+
+/** Minuto em que o servidor confirmou pela última vez que a tela está em dia. */
+export const useConfirmado = () => useContext(Confirmado);
+
+const minutoDe = (ms: number) => ms - (ms % 60000);
 
 type Props = { versao: string; agora: number; consultaMs: number; children: ReactNode };
 
@@ -20,16 +33,22 @@ export function AoVivo({ versao, agora, consultaMs, children }: Props) {
   const conhecida = useRef(versao);
   const [hora, setHora] = useState(agora);
   const [semConexao, setSemConexao] = useState(false);
+  const [confirmado, setConfirmado] = useState(minutoDe(agora));
+  const diferenca = useRef(0);
 
   useEffect(() => {
     conhecida.current = versao;
   }, [versao]);
 
   useEffect(() => {
-    const diferenca = agora - Date.now();
-    const relogio = setInterval(() => setHora(Date.now() + diferenca), 10000);
-    return () => clearInterval(relogio);
+    diferenca.current = agora - Date.now();
   }, [agora]);
+
+  // Separado do acerto acima: se recomeçasse a cada atualização, a hora pararia quando há muitas seguidas.
+  useEffect(() => {
+    const relogio = setInterval(() => setHora(Date.now() + diferenca.current), 10000);
+    return () => clearInterval(relogio);
+  }, []);
 
   useEffect(() => {
     let falhas = 0;
@@ -49,6 +68,7 @@ export function AoVivo({ versao, agora, consultaMs, children }: Props) {
         }
         falhas = 0;
         setSemConexao(false);
+        setConfirmado(minutoDe(Date.now() + diferenca.current));
       } catch {
         falhas += 1;
         if (falhas >= 2) setSemConexao(true);
@@ -67,7 +87,7 @@ export function AoVivo({ versao, agora, consultaMs, children }: Props) {
 
   return (
     <Agora value={hora}>
-      <div role="status">
+      <div role="status" data-sem-conexao={semConexao || undefined}>
         {semConexao && (
           <p className="mb-5 flex items-center gap-3 rounded-md bg-ambar-fundo px-4 py-3 font-medium text-ambar">
             <WifiOff size={20} aria-hidden />
@@ -75,7 +95,9 @@ export function AoVivo({ versao, agora, consultaMs, children }: Props) {
           </p>
         )}
       </div>
-      {children}
+      <SemConexao value={semConexao}>
+        <Confirmado value={confirmado}>{children}</Confirmado>
+      </SemConexao>
     </Agora>
   );
 }
