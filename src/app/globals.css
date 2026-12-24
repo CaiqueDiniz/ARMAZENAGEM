@@ -169,16 +169,6 @@
   }
 }
 
-/* Ilustração do acesso: o tombador ergue o caminhão uma vez, ao abrir a tela. */
-.tombador-movel {
-  transform: rotate(27deg);
-  transform-origin: 372px 372px;
-}
-
-.grao-caindo {
-  stroke-dasharray: 3 9;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .gaveta[open] {
     animation: abrir-gaveta 180ms ease-out;
@@ -187,39 +177,11 @@
   .plataforma {
     transition: transform 1.2s ease-in-out;
   }
-
-  .tombador-movel {
-    animation: tombar 2.2s cubic-bezier(0.45, 0, 0.2, 1) 300ms backwards;
-  }
-
-  .grao-caindo {
-    animation:
-      surgir 400ms 1.9s backwards,
-      escorrer 600ms linear 1.9s 8;
-  }
 }
 
 @keyframes abrir-gaveta {
   from {
     transform: translateX(3rem);
     opacity: 0;
-  }
-}
-
-@keyframes tombar {
-  from {
-    transform: rotate(0deg);
-  }
-}
-
-@keyframes surgir {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes escorrer {
-  to {
-    stroke-dashoffset: -12;
   }
 }

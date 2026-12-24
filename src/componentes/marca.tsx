@@ -1,9 +1,12 @@
-/** Nome do sistema em texto. O logotipo oficial entra aqui quando o arquivo for fornecido. */
-export function Marca({ className = "", grande }: { className?: string; grande?: boolean }) {
+import Image from "next/image";
+import logoBunge from "./logo-bunge-branco.png";
+
+/** Logotipo e nome do sistema, para fundo azul. */
+export function Marca({ className = "" }: { className?: string }) {
   return (
     <span className={`block font-estreita leading-tight ${className}`}>
-      <span className={`block font-semibold ${grande ? "text-2xl lg:text-5xl" : "text-2xl"}`}>Bunge</span>
-      <span className={`block ${grande ? "text-base lg:mt-1 lg:text-2xl" : "text-base"}`}>Recebimento de grãos</span>
+      <Image src={logoBunge} alt="Bunge" loading="eager" unoptimized className="h-8 w-auto" />
+      <span className="mt-1.5 block text-base">Recebimento de grãos</span>
     </span>
   );
 }

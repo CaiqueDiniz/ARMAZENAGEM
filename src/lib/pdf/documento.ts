@@ -7,6 +7,9 @@ const FONTES = {
   titulo: "barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff",
 };
 
+/** O pdfkit só lê PNG e JPEG. */
+const LOGO = "src/componentes/logo-bunge-branco.png";
+
 export const CORES = {
   marinho: "#0b2149",
   azul: "#1a4fa0",
@@ -47,6 +50,8 @@ export async function criarPdf(
     doc.registerFont(nome, resolve(/*turbopackIgnore: true*/ process.cwd(), "node_modules/@fontsource", arquivo));
   }
 
+  const logo = resolve(/*turbopackIgnore: true*/ process.cwd(), LOGO);
+
   const partes: Buffer[] = [];
   const pronto = new Promise<void>((ok, erro) => {
     doc.on("data", (parte: Buffer) => partes.push(parte));
@@ -57,8 +62,8 @@ export async function criarPdf(
   doc.on("pageAdded", () => {
     doc.save();
     doc.rect(0, 0, doc.page.width, ALTURA_FAIXA).fill(CORES.marinho);
-    doc.fillColor(CORES.branco).font("titulo").fontSize(15).text("Bunge", MARGEM, 13, { lineBreak: false });
-    doc.font("normal").fontSize(8.5).text("Recebimento de grãos", MARGEM, 31, { lineBreak: false });
+    doc.image(logo, MARGEM, 8, { height: 21 });
+    doc.fillColor(CORES.branco).font("normal").fontSize(8.5).text("Recebimento de grãos", MARGEM, 33, { lineBreak: false });
     const largura = doc.page.width - 2 * MARGEM;
     doc.font("titulo").fontSize(15).text(opcoes.titulo, MARGEM, 18, { width: largura, align: "right", lineBreak: false });
     doc.restore();

@@ -1,0 +1,607 @@
+/* Aparência das telas de acesso. Carregado só pelo layout deste grupo: as telas internas não usam nada daqui. */
+
+.acesso {
+  --a-marinho: #0d2145;
+  --a-azul: #194c97;
+  --a-azul-2: #244875;
+  --a-cinza: #f5f7fa;
+  --a-claro: #b9c9e2;
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  background: #fff;
+}
+
+/* Identidade */
+
+.acesso-identidade {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1.25rem 1.5rem 0;
+  color: #fff;
+  background: linear-gradient(168deg, #14305f 0%, var(--a-marinho) 46%, #091833 100%);
+  isolation: isolate;
+}
+
+/* Malha de prancha técnica, que some em direção ao texto. */
+.acesso-identidade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(rgb(255 255 255 / 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.028) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  mask-image: linear-gradient(200deg, #000 10%, rgb(0 0 0 / 0.35) 60%, #000 100%);
+}
+
+.acesso-marca {
+  align-self: flex-start;
+  width: auto;
+  height: 2rem;
+}
+
+.acesso-titulo {
+  display: none;
+  max-width: 16ch;
+  font-family: var(--font-estreita);
+  font-weight: 600;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+/* Formulário */
+
+.acesso-formulario {
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  min-width: 0;
+  padding: 1.75rem 1.5rem;
+}
+
+.acesso-conteudo {
+  width: 100%;
+  max-width: 25rem;
+}
+
+.acesso-icone {
+  display: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 1.5rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: #e7effa;
+}
+
+.acesso-icone path {
+  fill: none;
+  stroke: var(--a-azul);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.acesso-boas-vindas {
+  font-size: 2.25rem;
+  color: var(--a-marinho);
+}
+
+.acesso-campos {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.acesso-erro {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--color-vermelho-fundo);
+  font-weight: 500;
+  color: var(--color-vermelho);
+}
+
+.acesso-erro svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.acesso-entrada {
+  position: relative;
+  color: var(--color-tinta-suave);
+}
+
+.acesso-entrada > svg {
+  position: absolute;
+  top: 50%;
+  left: 0.9375rem;
+  translate: 0 -50%;
+  pointer-events: none;
+  transition: color 160ms;
+}
+
+.acesso-entrada input {
+  width: 100%;
+  height: 3.125rem;
+  padding: 0 1rem 0 2.875rem;
+  border: 1px solid var(--color-contorno);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--color-tinta);
+  transition:
+    border-color 160ms,
+    box-shadow 160ms,
+    background-color 160ms;
+}
+
+.acesso-entrada input:hover {
+  background: var(--a-cinza);
+}
+
+.acesso-entrada input:focus {
+  outline: 2px solid transparent;
+  border-color: var(--a-azul);
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--a-azul),
+    0 0 0 4px rgb(25 76 151 / 0.16);
+}
+
+.acesso-entrada:focus-within > svg {
+  color: var(--a-azul);
+}
+
+.acesso-entrada input[aria-invalid="true"] {
+  border-color: var(--color-vermelho);
+  box-shadow: inset 0 0 0 1px var(--color-vermelho);
+}
+
+.acesso-entrada input[aria-invalid="true"]:focus {
+  box-shadow:
+    inset 0 0 0 1px var(--color-vermelho),
+    0 0 0 4px rgb(171 36 28 / 0.14);
+}
+
+/* O navegador pinta o campo preenchido por ele, e só uma sombra interna cobre essa cor. */
+.acesso-entrada input:autofill,
+.acesso-entrada input:autofill:hover {
+  -webkit-text-fill-color: var(--color-tinta);
+  box-shadow: inset 0 0 0 60px #eef4fc;
+}
+
+.acesso-entrada input:autofill:focus {
+  box-shadow:
+    inset 0 0 0 1px var(--a-azul),
+    inset 0 0 0 60px #eef4fc,
+    0 0 0 4px rgb(25 76 151 / 0.16);
+}
+
+.acesso-entrada:has(button) input {
+  padding-right: 3.25rem;
+}
+
+/* O Edge tem um botão próprio de mostrar a senha. */
+.acesso-entrada input::-ms-reveal {
+  display: none;
+}
+
+.acesso-entrada button {
+  position: absolute;
+  top: 0.1875rem;
+  right: 0.1875rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 0.375rem;
+  transition: color 160ms;
+}
+
+.acesso-entrada button:hover {
+  color: var(--a-azul);
+}
+
+.acesso-esqueci {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  text-align: right;
+  color: var(--color-tinta-suave);
+}
+
+.acesso-esqueci button {
+  padding: 0.25rem 0;
+  font-weight: 500;
+  color: var(--a-azul);
+  text-underline-offset: 0.2em;
+}
+
+.acesso-esqueci button:hover {
+  text-decoration: underline;
+}
+
+.acesso-enviar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  width: 100%;
+  height: 3.125rem;
+  border-radius: 0.5rem;
+  background: var(--a-azul);
+  font-weight: 600;
+  color: #fff;
+  transition:
+    background-color 160ms,
+    scale 120ms;
+}
+
+.acesso-enviar svg {
+  transition: translate 200ms;
+}
+
+.acesso-enviar:hover {
+  background: #143f7e;
+}
+
+.acesso-enviar:hover svg {
+  translate: 0.1875rem 0;
+}
+
+.acesso-enviar:active {
+  scale: 0.985;
+  background: #103468;
+}
+
+.acesso-enviar[aria-disabled="true"] {
+  scale: none;
+  background: var(--a-azul-2);
+  cursor: progress;
+}
+
+.acesso-girando {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: acesso-girar 800ms linear infinite;
+}
+
+/* Tablet em pé: identidade em cima, com texto e desenho. */
+@media (min-width: 40rem) {
+  .acesso-identidade {
+    padding: 2rem 3rem 0;
+  }
+
+  .acesso-titulo {
+    display: block;
+    margin-top: 1.5rem;
+    font-size: 2.25rem;
+  }
+
+  .acesso-icone {
+    display: grid;
+  }
+
+  .acesso-formulario {
+    padding: 2.5rem 3rem;
+  }
+}
+
+/* Computador: dois painéis, 55% e 45%, na altura da tela. */
+@media (min-width: 64rem) {
+  .acesso {
+    grid-template-rows: none;
+    grid-template-columns: 55fr 45fr;
+  }
+
+  .acesso-identidade {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: clamp(1.5rem, 4.4vh, 3rem) clamp(2rem, 3.6vw, 4.5rem) clamp(1.5rem, 5vh, 3.5rem);
+  }
+
+  .acesso-marca {
+    height: 2.75rem;
+  }
+
+  .acesso-titulo {
+    margin-top: clamp(1.25rem, 7.5vh, 5.5rem);
+    font-size: clamp(2rem, min(4.2vw, 7.2vh), 5rem);
+  }
+
+  .acesso-formulario {
+    align-items: center;
+    padding: clamp(1rem, 4vh, 2.5rem) 3rem;
+  }
+
+  .acesso-boas-vindas {
+    font-size: 2.5rem;
+  }
+}
+
+/* Janela baixa: o formulário inteiro precisa caber sem rolar. */
+@media (max-height: 43rem) {
+  .acesso-icone {
+    display: none;
+  }
+}
+
+::view-transition-old(.acesso-saida) {
+  animation: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Os campos já aceitam digitação desde o primeiro instante. */
+  .acesso-surge,
+  .acesso-campos > * {
+    animation: acesso-surgir 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .acesso-titulo {
+    animation-delay: 80ms;
+  }
+
+  .acesso-campos > :nth-child(1) {
+    animation-delay: 60ms;
+  }
+
+  .acesso-campos > :nth-child(2) {
+    animation-delay: 110ms;
+  }
+
+  .acesso-campos > :nth-child(n + 3) {
+    animation-delay: 160ms;
+  }
+
+  .acesso-campos > .acesso-erro {
+    animation-delay: 0ms;
+  }
+
+  .acesso-esqueci p:not([hidden]) {
+    animation: acesso-surgir 240ms ease-out;
+  }
+
+  ::view-transition-old(.acesso-saida) {
+    animation: acesso-sair 360ms ease-out both;
+  }
+}
+
+@keyframes acesso-surgir {
+  from {
+    opacity: 0;
+    translate: 0 0.625rem;
+  }
+}
+
+@keyframes acesso-girar {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes acesso-sair {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* Ilustração da unidade (src/componentes/ilustracao.tsx) */
+
+.ilustracao {
+  position: relative;
+  width: 100%;
+  height: clamp(6.5rem, 17dvh, 11.5rem);
+  margin-top: 0.75rem;
+}
+
+.ilustracao svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #dfe8f6;
+  stroke-width: 3.4;
+  stroke-linejoin: round;
+  will-change: transform;
+}
+
+.ilustracao .corpo {
+  fill: #15305c;
+}
+
+.ilustracao .sombra {
+  fill: var(--a-azul-2);
+  stroke: none;
+  opacity: 0.55;
+}
+
+.ilustracao .medio {
+  stroke: #9fb6d9;
+  stroke-width: 1.4;
+}
+
+.ilustracao .fino {
+  stroke: #6f8dbb;
+  stroke-width: 1;
+  opacity: 0.75;
+}
+
+.ilustracao .eixo {
+  stroke: #6f8dbb;
+  stroke-width: 0.8;
+  stroke-dasharray: 16 4 3 4;
+  opacity: 0.4;
+}
+
+.ilustracao .terra {
+  stroke: #6f8dbb;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.ilustracao .hidraulico {
+  stroke-linecap: round;
+}
+
+.ilustracao .hidraulico line:first-child {
+  stroke-width: 4;
+}
+
+.ilustracao .hidraulico line:last-child {
+  stroke: var(--a-claro);
+  stroke-width: 9;
+}
+
+.ilustracao .carga {
+  fill: #dbb46a;
+  stroke: none;
+}
+
+.ilustracao .graos {
+  stroke: #dbb46a;
+  stroke-linecap: round;
+}
+
+.ilustracao-pausa {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 0.375rem;
+  color: var(--a-claro);
+  transition:
+    color 160ms,
+    background-color 160ms;
+}
+
+.ilustracao-pausa:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.ilustracao-pausa:focus-visible {
+  outline-color: #fff;
+}
+
+/* No celular o desenho tem um terço do tamanho: só o contorno aparece bem. */
+@media (max-width: 39.99rem) {
+  .ilustracao .detalhe {
+    display: none;
+  }
+
+  .ilustracao .graos {
+    stroke-width: 6;
+  }
+}
+
+/* Tela baixa: o formulário vem antes do desenho. */
+@media (max-width: 63.99rem) and (max-height: 41rem) {
+  .acesso-titulo,
+  .ilustracao,
+  .ilustracao-pausa {
+    display: none;
+  }
+
+  .acesso-identidade {
+    padding-bottom: 1.25rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .ilustracao {
+    height: clamp(9rem, 19dvh, 18rem);
+  }
+
+  .ilustracao svg {
+    stroke-width: 2.1;
+  }
+
+  .ilustracao-pausa {
+    top: 1.25rem;
+    right: 2.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .ilustracao {
+    flex: 1;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 1rem calc(clamp(2rem, 3.6vw, 4.5rem) * -0.6) 0;
+  }
+
+  .ilustracao-pausa {
+    top: auto;
+    right: clamp(1.25rem, 3.2vw, 4rem);
+    bottom: clamp(0.2rem, 1.5vh, 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ilustracao-pausa {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilustracao .traco {
+    animation:
+      ilustracao-tracar 1100ms cubic-bezier(0.5, 0, 0.2, 1) var(--atraso) backwards,
+      ilustracao-preencher 500ms ease-out calc(var(--atraso) + 650ms) backwards;
+  }
+
+  .ilustracao :is(.medio, .fino, .eixo, .terra, .sombra, .traco-suave) {
+    animation: ilustracao-surgir 700ms ease-out calc(var(--atraso) + 400ms) backwards;
+  }
+}
+
+@keyframes ilustracao-tracar {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ilustracao-preencher {
+  from {
+    fill-opacity: 0;
+  }
+}
+
+@keyframes ilustracao-surgir {
+  from {
+    opacity: 0;
+  }
+}

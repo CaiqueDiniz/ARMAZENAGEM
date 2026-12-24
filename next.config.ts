@@ -7,9 +7,12 @@ const nextConfig: NextConfig = {
   devIndicators: { position: "bottom-right" },
   // Lê as próprias fontes do disco e por isso não pode ser empacotado.
   serverExternalPackages: ["pdfkit"],
-  // As fontes dos PDFs são abertas pelo caminho, então o Next não descobre sozinho que precisa delas.
+  // As fontes e o logotipo dos PDFs são abertos pelo caminho, então o Next não descobre sozinho que precisa deles.
   outputFileTracingIncludes: {
-    "/**": ["./node_modules/@fontsource/barlow*/files/barlow*-latin-[46]00-normal.woff"],
+    "/**": [
+      "./node_modules/@fontsource/barlow*/files/barlow*-latin-[46]00-normal.woff",
+      "./src/componentes/logo-bunge-branco.png",
+    ],
   },
   // Dados e senhas deste computador nunca entram no pacote publicado.
   outputFileTracingExcludes: { "/**": ["./dados/**", "./dados-teste/**", "./.env*"] },
